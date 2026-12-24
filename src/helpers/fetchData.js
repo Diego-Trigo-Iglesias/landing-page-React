@@ -1,13 +1,8 @@
-/* eslint-disable no-undef */
-export const fetchData = async (endpoint) => {
-    try {
-        const response = await fetch(`https://jsonplaceholder.typicode.com/${endpoint}`)
-        const data = await response.json()
-        return {
-            data,
-            isLoading: false
-        }
-    } catch (err) {
-        console.log(err);
+export const fetchData = async (endpoint, signal) => {
+    const response = await fetch(`https://jsonplaceholder.typicode.com/${endpoint}`, { signal })
+    if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
     }
+
+    return response.json()
 }

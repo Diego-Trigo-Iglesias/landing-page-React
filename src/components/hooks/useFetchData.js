@@ -1,26 +1,32 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-undef */
 import { useEffect, useState } from "react"
 import { fetchData } from "../../helpers/fetchData"
 
 export const useFetchData = (endpoint) => {
-
-    const [data, setData] = useState([])
-    const [isLoading, setIsLoading] = useState(true)
-
-    const getData = async () => {
-        const { data, isLoading } = await fetchData(endpoint)
-        setData(data)
-        setIsLoading(isLoading)
-    }
+    const [result, setResult] = useState(() => ({
+        endpoint,
+        data: [],
+        isLoading: true,
+        error: null,
+    }))
 
     useEffect(() => {
-        getData()
+        const controller = new AbortController()
+
+        fetchData(endpoint, controller.signal)
+            .then((data) => {
+                setResult({ endpoint, data, isLoading: false, error: null })
+            })
+            .catch((error) => {
+                if (controller.signal.aborted) return
+                setResult({ endpoint, data: [], isLoading: false, error })
+            })
+
+        return () => controller.abort()
     }, [endpoint])
 
-    return {
-        data,
-        isLoading
+    if (result.endpoint !== endpoint) {
+        return { data: [], isLoading: true, error: null }
     }
+
+    return result
 }
