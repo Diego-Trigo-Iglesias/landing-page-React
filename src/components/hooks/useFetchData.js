@@ -14,6 +14,7 @@ export const useFetchData = (endpoint) => {
 
         fetchData(endpoint, controller.signal)
             .then((data) => {
+                if (controller.signal.aborted) return
                 setResult({ endpoint, data, isLoading: false, error: null })
             })
             .catch((error) => {
